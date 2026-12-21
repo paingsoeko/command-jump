@@ -1,5 +1,7 @@
 # Command Jump 3.1
 
+[![Build](https://github.com/paingsoeko/command-jump/actions/workflows/build.yml/badge.svg)](https://github.com/paingsoeko/command-jump/actions/workflows/build.yml)
+
 Formerly Jerry Jump. Settings carry over (same bundle identifier).
 
 Native SwiftUI app for Apple Silicon Macs, macOS 27 or later. Built with the SwiftUI app lifecycle (`Window` + `MenuBarExtra` scenes), the Observation framework, Swift concurrency tasks instead of timers, and Liquid Glass button styling. Compiled in Swift 6 language mode.
@@ -68,6 +70,10 @@ Source layout:
 - `source/make-icon.swift` — generates the app icon at build time
 
 Build checks verify compilation, Info.plist, and the local signature. Actual pointer movement requires Accessibility permission and must be checked on your Mac.
+
+## Contributing
+
+Pull requests are welcome. Run `bash build.sh` before submitting; CI builds every push and pull request. Conventions, layout and release steps are in [AGENTS.md](AGENTS.md), which AI coding agents also read.
 
 ## Privacy
 
