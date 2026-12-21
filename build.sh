@@ -46,5 +46,5 @@ if [[ "${1:-}" == "--package" ]]; then
     ZIP="dist/Command-Jump-$VERSION.zip"
     rm -f "$ZIP"
     ditto -c -k --keepParent "$APP" "$ZIP"
-    shasum -a 256 "$ZIP" | tee "$ZIP.sha256"
+    (cd dist && shasum -a 256 "$(basename "$ZIP")" | tee "$(basename "$ZIP").sha256")
 fi
