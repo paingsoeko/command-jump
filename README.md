@@ -17,6 +17,8 @@ Quitting: closing the window, ⌘Q, or Quit in the app or Dock menu only hides C
 
 The menu bar icon (⌘ when stopped, a filled ⌘ circle while running, a pause symbol while paused) opens a panel with the same controls as the window: Start/Stop, status, movement settings, run timer and pause settings, plus Open Window and Quit.
 
+<p align="center"><img src="docs/menu-bar-panel.png" alt="Command Jump menu bar panel while paused: status Paused because the mouse is in use, a Stop button, movement settings, run timer, and Open Window and Quit Command Jump buttons" width="406"></p>
+
 Settings in the main window:
 
 - Interval: 1–120 seconds, adjusted with the slider (rounded to whole seconds).

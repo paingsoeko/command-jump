@@ -17,7 +17,7 @@ Command Jump is a native macOS menu bar app (SwiftUI, Swift 6) that moves the mo
 | `source/main.swift` | `MovementStyle`, `JumpController` (state, settings, run loop, movement), `HumanMotion` (random human-like paths), `AppDelegate`, `CommandJumpApp` (`Window` + `MenuBarExtra` scenes), `MenuBarPanel`, `SettingsView` |
 | `source/InputMonitor.swift` | `PauseReason`, `InputMonitor`: idle time from CGEventSource, camera in use (CoreMediaIO), microphone in use (CoreAudio process objects) |
 | `source/make-icon.swift` | Build-time tool that draws the app icon PNGs |
-| `docs/screenshot.png` | README screenshot of the main window. Retake it when the UI changes |
+| `docs/screenshot.png`, `docs/menu-bar-panel.png` | README screenshots of the main window and the menu bar panel. Retake them when the UI changes |
 | `build.sh` | Compiles, writes `Info.plist`, makes the icon, ad-hoc signs, verifies. `--package` zips to `dist/` |
 | `.github/workflows/build.yml` | CI: builds on every push and PR; a `v*` tag publishes a GitHub release |
 
