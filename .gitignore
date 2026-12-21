@@ -1,0 +1,7 @@
+# macOS
+.DS_Store
+
+# Build output (rebuild with `bash build.sh`)
+*.app/
+.build/
+dist/
