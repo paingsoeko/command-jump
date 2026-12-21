@@ -5,3 +5,8 @@
 *.app/
 .build/
 dist/
+
+# Editor / IDE state
+.openidea/
+.idea/
+.vscode/
