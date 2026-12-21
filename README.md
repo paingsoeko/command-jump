@@ -2,6 +2,8 @@
 
 [![Build](https://github.com/paingsoeko/command-jump/actions/workflows/build.yml/badge.svg)](https://github.com/paingsoeko/command-jump/actions/workflows/build.yml)
 
+<p align="center"><img src="docs/screenshot.png" alt="Command Jump settings window: Start button, movement interval, style and range, run timer, and pause-while-in-use options for mouse and keyboard, camera and microphone" width="460"></p>
+
 Formerly Jerry Jump. Settings carry over (same bundle identifier).
 
 Native SwiftUI app for Apple Silicon Macs, macOS 27 or later. Built with the SwiftUI app lifecycle (`Window` + `MenuBarExtra` scenes), the Observation framework, Swift concurrency tasks instead of timers, and Liquid Glass button styling. Compiled in Swift 6 language mode.
