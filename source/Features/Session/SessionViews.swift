@@ -153,7 +153,8 @@ private struct ModeToggleRow: View {
     let set: @MainActor @Sendable (Bool) -> Void
 
     var body: some View {
-        Toggle(isOn: Binding(get: { isOn }, set: set)) {
+        // `set: set` crashes the Swift 6.3 compiler (isolated function conversion); a closure avoids it.
+        Toggle(isOn: Binding(get: { isOn }, set: { set($0) })) {
             Label(title, systemImage: symbol)
         }
         .toggleStyle(.switch)
