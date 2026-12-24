@@ -23,7 +23,7 @@ Command Jump is a native macOS menu bar app (SwiftUI, Swift 6) that keeps the Ma
 | `source/Shared/` | Formatting helpers |
 | `source/Resources/make-icon.swift` | Build-time tool that draws the app icon PNGs (not compiled into the app) |
 | `tests/` | Swift Testing unit tests and fakes; compiled with the app sources minus `App/CommandJumpApp.swift` |
-| `docs/screenshot.png`, `docs/menu-bar-panel.png` | README screenshots. Retake them when the UI changes |
+| `docs/screenshot.png`, `docs/menu-bar-panel.png`, `docs/settings.png` | README screenshots. Retake them when the UI changes |
 | `docs/modernization-audit.md` | 4.0 audit, API matrix, blockers, P0–P2 checklist |
 | `build.sh` | Compiles, writes `Info.plist`, makes the icon, ad-hoc signs, verifies. `--test` runs the unit tests, `--package` zips to `dist/` |
 | `.github/workflows/build.yml` | CI: builds and tests on every push and PR; a `v*` tag publishes a GitHub release |

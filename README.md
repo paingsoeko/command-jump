@@ -2,16 +2,31 @@
 
 [![Build](https://github.com/paingsoeko/command-jump/actions/workflows/build.yml/badge.svg)](https://github.com/paingsoeko/command-jump/actions/workflows/build.yml)
 
-<p align="center"><img src="docs/screenshot.png" alt="Command Jump main window" width="460"></p>
+<p align="center"><a href="https://github.com/paingsoeko/command-jump/releases/latest"><img src="https://img.shields.io/github/v/release/paingsoeko/command-jump?style=for-the-badge&logo=apple&label=Download&color=0A84FF" alt="Download the latest release"></a></p>
+
+<p align="center"><img src="docs/screenshot.png" alt="Command Jump main window during a session: time left, Stop and Pause buttons, Keep Awake and Move Pointer switches, Stop after menu, and today's history" width="440"></p>
 
 A small native menu bar utility for Apple Silicon Macs, macOS 27 or later, that keeps your Mac awake. SwiftUI app lifecycle (`Window`, `Settings` and `MenuBarExtra` scenes), the Observation framework, Swift concurrency instead of timers, Liquid Glass controls. Swift 6 language mode. Formerly Jerry Jump; settings carry over (same bundle identifier).
+
+## What's new in 4.0
+
+- **Keep Awake** is now the main mode and works without moving the pointer or any permission. **Move Pointer** is a separate, optional mode.
+- **Pause and Resume** a session. The run timer waits while it's paused.
+- **Simpler main window**: status, controls and modes on top, your session history below.
+- **Compact menu bar panel** that no longer scrolls, and the time left next to the menu bar icon.
+- **Settings window** (⌘,) with General, Session, Movement, Activity and Advanced panes. Movement and activity options moved here from the main window.
+- **Session history**, stored only on your Mac.
+- **Launch at login**, off by default.
+- **Accessibility**: respects Reduce Motion, Reduce Transparency and Increase Contrast.
+
+Upgrading from 3.x keeps your settings, and Move Pointer stays on.
 
 ## Modes
 
 A session runs one or both modes. Turn them on and off with the switches in the window or menu bar panel, even during a session.
 
 - **Keep Awake** (default): holds macOS power assertions (`IOPMAssertion`) so the Mac doesn't idle to sleep. In Settings › Session you choose whether it prevents idle system sleep, keeps the display on, or both. No permission needed. Check it with `pmset -g assertions`.
-- **Move Pointer** (optional, off by default): moves the pointer a few pixels at a set interval. Needs Accessibility permission. If you used Command Jump 3.x, this stays on after the upgrade.
+- **Move Pointer** (optional, off by default): moves the pointer a few pixels at a set interval. Needs Accessibility permission.
 
 ## Using it
 
@@ -19,11 +34,17 @@ A session runs one or both modes. Turn them on and off with the switches in the 
 2. Open it and click **Start**. With Move Pointer on, allow Command Jump in System Settings › Privacy & Security › Accessibility.
 3. **Pause** releases the power assertions and stops movement; the run timer stops counting. **Resume** picks up where you left off. **Stop** ends the session.
 
-States: **Running**, **Paused** (by you) and **Stopped**. The menu bar icon shows the state (⌘ stopped, filled ⌘ circle running, outlined circle while movement waits, pause symbol paused) and, with a run timer, the minutes left. Its panel has status, Start/Stop, Pause/Resume, the mode switches and the run timer, without scrolling.
+In the window, Return starts or stops and ⌘P pauses or resumes. While movement waits, small badges show why, such as Mouse, Camera or Screen locked.
+
+States: **Running**, **Paused** (by you) and **Stopped**. The menu bar icon shows the state (⌘ stopped, filled ⌘ circle running, outlined circle while movement waits, pause symbol paused) and, with a run timer, the minutes left. Its panel has status, Start/Stop, Pause/Resume, the mode switches and the run timer, without scrolling. The buttons at the bottom open the window, open Settings and quit.
+
+<p align="center"><img src="docs/menu-bar-panel.png" alt="Command Jump menu bar panel: time left, Stop and Pause buttons, mode switches, Stop after menu, and buttons for Open Window, Settings and Quit" width="320"></p>
 
 Quitting: closing the window or ⌘Q only hides Command Jump; it keeps running in the menu bar and the Dock icon goes away. Only **Quit** in the menu bar panel exits (power assertions are released and the session is recorded). Logging out, restarting and shutting down work normally.
 
 ## Settings (⌘,)
+
+<p align="center"><img src="docs/settings.png" alt="Command Jump Settings window with General, Session, Movement, Activity and Advanced tabs; Movement shows the interval, style and range" width="480"></p>
 
 - **General**: Launch at login (off by default, uses `SMAppService`; it only opens the menu bar app, it doesn't start a session). Show time left in the menu bar.
 - **Session**: which modes Start uses, Stop after (Never, 15 or 30 minutes, 1, 2, 4 or 8 hours), and the Keep Awake options. The run timer counts running time only; paused time doesn't count. Changing it during a session applies right away.
@@ -32,7 +53,7 @@ Quitting: closing the window or ⌘Q only hides Command Jump; it keeps running i
   - Circle: traces a circle with a radius of 2 × range, then returns to the start.
   - Random: glides 1×–4× the range along a gently curved path and doesn't return to the start.
 - **Activity**: pointer movement waits while the mouse, trackpad or keyboard was used within "Resume after idle" (1–60 s, default 5; always on), while any camera is in use (on by default), or while any app records audio (on by default). After everything is idle the full interval counts down again. Camera and microphone are only checked for activity (CoreMediaIO / CoreAudio); nothing is recorded and no permission is needed. Keep Awake isn't affected.
-- **Advanced**: permission status with a shortcut to Accessibility settings, history size and Clear History, and Reset to Defaults.
+- **Advanced**: permission status with a shortcut to Accessibility settings, history size and Clear History, and Reset to Defaults (keeps history and launch at login).
 
 Settings save automatically. The app always launches stopped.
 
@@ -45,7 +66,7 @@ Settings save automatically. The app always launches stopped.
 
 ## History
 
-The main window shows today's total and recent sessions. Each record has start, end, active duration, modes used and why it ended. It's stored only on this Mac (`~/Library/Application Support/Command Jump/history.json`, last 500 sessions) and never includes input, app names or screen content. Clear it from the window or Settings › Advanced.
+The main window shows today's total and the last five sessions. Each record has start, end, active duration, modes used and why it ended. It's stored only on this Mac (`~/Library/Application Support/Command Jump/history.json`, last 500 sessions) and never includes input, app names or screen content. Clear it from the window or Settings › Advanced.
 
 ## Shortcuts
 
@@ -53,7 +74,7 @@ The app contains App Intents for Start Session, Stop Session, Pause Session, Res
 
 ## Install
 
-Download `Command-Jump-<version>.zip` from the [Releases](../../releases) page, unzip it, and move **Command Jump.app** to `/Applications`.
+Download `Command-Jump-<version>.zip` from the [latest release](https://github.com/paingsoeko/command-jump/releases/latest), unzip it, and move **Command Jump.app** to `/Applications`.
 
 The app is ad-hoc signed, not notarized, so macOS blocks it the first time. Either right-click the app → **Open** → **Open**, or run:
 
