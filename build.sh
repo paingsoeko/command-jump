@@ -2,12 +2,43 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 APP="Command Jump.app"
-VERSION="3.1"
-BUILD_NUMBER="11"
+VERSION="4.0"
+BUILD_NUMBER="12"
 WORK=".build"
-mkdir -p "$APP/Contents/MacOS"
 mkdir -p "$WORK/swift-cache"
-xcrun swiftc -module-cache-path "$WORK/swift-cache" -target arm64-apple-macos27.0 -swift-version 6 -parse-as-library source/main.swift source/InputMonitor.swift -o "$APP/Contents/MacOS/CommandJump" -framework SwiftUI -framework AppKit -framework ApplicationServices -framework CoreAudio -framework CoreMediaIO -O
+# App sources: every Swift file under source/ except build-time tools in source/Resources.
+APP_SOURCES=()
+while IFS= read -r file; do APP_SOURCES+=("$file"); done < <(find source -name '*.swift' -not -path 'source/Resources/*' | sort)
+FRAMEWORKS=(-framework SwiftUI -framework AppKit -framework ApplicationServices -framework CoreAudio -framework CoreMediaIO
+            -framework IOKit -framework ServiceManagement -framework AppIntents)
+SWIFTC=(xcrun swiftc -module-cache-path "$WORK/swift-cache" -target arm64-apple-macos27.0 -swift-version 6 -parse-as-library)
+
+if [[ "${1:-}" == "--test" ]]; then
+    # Unit tests: Swift Testing, compiled with the app sources (minus @main) into one runner.
+    # Works with the Command Line Tools or Xcode, wherever Testing.framework is.
+    DEV="$(xcode-select -p)"
+    TESTING_FW="" TESTING_LIB="" PLUGINS=""
+    for dir in "$DEV/Library/Developer/Frameworks" "$DEV/Platforms/MacOSX.platform/Developer/Library/Frameworks"; do
+        [[ -d "$dir/Testing.framework" ]] && TESTING_FW="$dir"
+    done
+    for dir in "$DEV/Library/Developer/usr/lib" "$DEV/Platforms/MacOSX.platform/Developer/usr/lib"; do
+        [[ -e "$dir/lib_TestingInterop.dylib" ]] && TESTING_LIB="$dir"
+    done
+    for dir in "$DEV/usr/lib/swift/host/plugins/testing" "$DEV/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing"; do
+        [[ -d "$dir" ]] && PLUGINS="$dir"
+    done
+    [[ -n "$TESTING_FW" ]] || { echo "Testing.framework not found under $DEV" >&2; exit 1; }
+    TEST_SOURCES=()
+    for file in "${APP_SOURCES[@]}"; do [[ "$file" == source/App/CommandJumpApp.swift ]] || TEST_SOURCES+=("$file"); done
+    "${SWIFTC[@]}" -Onone -enable-testing -F "$TESTING_FW" -Xlinker -rpath -Xlinker "$TESTING_FW" \
+        ${TESTING_LIB:+-Xlinker -rpath -Xlinker "$TESTING_LIB"} ${PLUGINS:+-plugin-path "$PLUGINS"} \
+        "${TEST_SOURCES[@]}" tests/*.swift -o "$WORK/CommandJumpTests" "${FRAMEWORKS[@]}" -framework Testing
+    "$WORK/CommandJumpTests"
+    exit $?
+fi
+
+mkdir -p "$APP/Contents/MacOS"
+"${SWIFTC[@]}" -O "${APP_SOURCES[@]}" -o "$APP/Contents/MacOS/CommandJump" "${FRAMEWORKS[@]}"
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -25,7 +56,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </dict></plist>
 PLIST
 mkdir -p "$APP/Contents/Resources"
-xcrun swiftc -module-cache-path "$WORK/swift-cache" source/make-icon.swift -o "$WORK/make-icon" -framework Cocoa
+xcrun swiftc -module-cache-path "$WORK/swift-cache" source/Resources/make-icon.swift -o "$WORK/make-icon" -framework Cocoa
 "$WORK/make-icon" "$WORK/CommandJump.iconset"
 python3 - "$APP/Contents/Resources/AppIcon.icns" "$WORK/CommandJump.iconset" <<'PYICON'
 import struct, sys

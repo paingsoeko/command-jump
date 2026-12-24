@@ -2,28 +2,37 @@ import AppKit
 import CoreAudio
 import CoreMediaIO
 
-/// Why movement is paused right now.
-enum PauseReason: String, CaseIterable, Identifiable {
-    case mouse, keyboard, camera, microphone
+@MainActor
+protocol ActivityDetecting: AnyObject {
+    /// What is in use right now. Camera and microphone are checked only when asked for.
+    func reasonsInUse(resumeDelay: Double, camera: Bool, microphone: Bool,
+                      ignoringSyntheticMoveAt lastSyntheticMove: ContinuousClock.Instant?) async -> [PauseReason]
+    var isScreenLocked: Bool { get }
+}
 
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .mouse: "Mouse"
-        case .keyboard: "Keyboard"
-        case .camera: "Camera"
-        case .microphone: "Microphone"
-        }
+/// Polled only while pointer movement is on (once a second, from the session loop).
+@MainActor
+final class ActivityDetectionService: ActivityDetecting {
+    func reasonsInUse(resumeDelay: Double, camera: Bool, microphone: Bool,
+                      ignoringSyntheticMoveAt lastSyntheticMove: ContinuousClock.Instant?) async -> [PauseReason] {
+        // CoreMediaIO/CoreAudio queries can take a moment, so they run off the main thread.
+        let media = await Self.mediaInUse(camera: camera, microphone: microphone)
+        var reasons: [PauseReason] = []
+        if InputMonitor.secondsSinceMouse(ignoringSyntheticMoveAt: lastSyntheticMove) < resumeDelay { reasons.append(.mouse) }
+        if InputMonitor.secondsSinceKeyboard() < resumeDelay { reasons.append(.keyboard) }
+        if media.camera { reasons.append(.camera) }
+        if media.microphone { reasons.append(.microphone) }
+        return reasons
     }
 
-    var symbol: String {
-        switch self {
-        case .mouse: "computermouse"
-        case .keyboard: "keyboard"
-        case .camera: "video"
-        case .microphone: "mic"
-        }
+    var isScreenLocked: Bool {
+        guard let session = CGSessionCopyCurrentDictionary() as? [String: Any] else { return true }
+        return session["CGSSessionScreenIsLocked"] as? Bool == true
+    }
+
+    @concurrent
+    nonisolated private static func mediaInUse(camera: Bool, microphone: Bool) async -> (camera: Bool, microphone: Bool) {
+        (camera && InputMonitor.isCameraInUse(), microphone && InputMonitor.isMicrophoneInUse())
     }
 }
 
@@ -120,12 +129,5 @@ enum InputMonitor {
         var processes = [AudioObjectID](repeating: 0, count: Int(size) / MemoryLayout<AudioObjectID>.size)
         guard AudioObjectGetPropertyData(system, &address, 0, nil, &size, &processes) == noErr else { return [] }
         return processes
-    }
-}
-
-extension Duration {
-    var seconds: Double {
-        let (s, attoseconds) = components
-        return Double(s) + Double(attoseconds) / 1e18
     }
 }

@@ -1,49 +1,55 @@
-# Command Jump 3.1
+# Command Jump 4.0
 
 [![Build](https://github.com/paingsoeko/command-jump/actions/workflows/build.yml/badge.svg)](https://github.com/paingsoeko/command-jump/actions/workflows/build.yml)
 
-<p align="center"><img src="docs/screenshot.png" alt="Command Jump settings window: Start button, movement interval, style and range, run timer, and pause-while-in-use options for mouse and keyboard, camera and microphone" width="460"></p>
+<p align="center"><img src="docs/screenshot.png" alt="Command Jump main window" width="460"></p>
 
-Formerly Jerry Jump. Settings carry over (same bundle identifier).
+A small native menu bar utility for Apple Silicon Macs, macOS 27 or later, that keeps your Mac awake. SwiftUI app lifecycle (`Window`, `Settings` and `MenuBarExtra` scenes), the Observation framework, Swift concurrency instead of timers, Liquid Glass controls. Swift 6 language mode. Formerly Jerry Jump; settings carry over (same bundle identifier).
 
-Native SwiftUI app for Apple Silicon Macs, macOS 27 or later. Built with the SwiftUI app lifecycle (`Window` + `MenuBarExtra` scenes), the Observation framework, Swift concurrency tasks instead of timers, and Liquid Glass button styling. Compiled in Swift 6 language mode.
+## Modes
 
-1. Move Command Jump.app to your preferred permanent location before granting permission.
-2. Open the app and click Start.
-3. In System Settings → Privacy & Security → Accessibility, enable Command Jump. Reopen the app if macOS requests it, then click Start again.
-4. Click Stop in the window or menu bar to stop.
+A session runs one or both modes. Turn them on and off with the switches in the window or menu bar panel, even during a session.
 
-Quitting: closing the window, ⌘Q, or Quit in the app or Dock menu only hides Command Jump. It keeps running (and moving, if started) as a menu bar icon, and the Dock icon goes away. Only **Quit Command Jump** in the menu bar panel really exits. Logging out, restarting or shutting down still work normally. Opening the app again (Finder, Spotlight, Launchpad) or clicking Open Window in the panel brings the window back.
+- **Keep Awake** (default): holds macOS power assertions (`IOPMAssertion`) so the Mac doesn't idle to sleep. In Settings › Session you choose whether it prevents idle system sleep, keeps the display on, or both. No permission needed. Check it with `pmset -g assertions`.
+- **Move Pointer** (optional, off by default): moves the pointer a few pixels at a set interval. Needs Accessibility permission. If you used Command Jump 3.x, this stays on after the upgrade.
 
-The menu bar icon (⌘ when stopped, a filled ⌘ circle while running, a pause symbol while paused) opens a panel with the same controls as the window: Start/Stop, status, movement settings, run timer and pause settings, plus Open Window and Quit.
+## Using it
 
-<p align="center"><img src="docs/menu-bar-panel.png" alt="Command Jump menu bar panel while paused: status Paused because the mouse is in use, a Stop button, movement settings, run timer, and Open Window and Quit Command Jump buttons" width="406"></p>
+1. Move Command Jump.app to its permanent place (for example `/Applications`).
+2. Open it and click **Start**. With Move Pointer on, allow Command Jump in System Settings › Privacy & Security › Accessibility.
+3. **Pause** releases the power assertions and stops movement; the run timer stops counting. **Resume** picks up where you left off. **Stop** ends the session.
 
-Settings in the main window:
+States: **Running**, **Paused** (by you) and **Stopped**. The menu bar icon shows the state (⌘ stopped, filled ⌘ circle running, outlined circle while movement waits, pause symbol paused) and, with a run timer, the minutes left. Its panel has status, Start/Stop, Pause/Resume, the mode switches and the run timer, without scrolling.
 
-- Interval: 1–120 seconds, adjusted with the slider (rounded to whole seconds).
-- Range: 1–100 pixels (default 4). It sets how far each style moves:
-  - Horizontal: glides left and right by the range, easing in and out over about 0.5–1.2 seconds.
-  - Vertical: glides up and down by the range, easing in and out over about 0.5–1.2 seconds.
-  - Circle: traces a circle with a radius of 2 × range over about 0.6 seconds, then returns to the original position.
-  - Random (human-like): glides 1×–4× the range in a random, mostly sideways direction along a gently curved path. It speeds up and slows down like a hand (minimum-jerk easing), sends about 125 small moves per second with slightly uneven timing, adds a faint tremor that fades as it settles, takes longer for longer moves, and sometimes overshoots and corrects. It does not return to the starting point.
-- Run timer ("Stop after"): Never, 15 minutes, 30 minutes, 1, 2, 4 or 8 hours. It counts from Start, including time spent paused, and stops Command Jump when it reaches zero. The time left appears in the window and the status line. Changing it while running applies right away, still counted from Start.
+Quitting: closing the window or ⌘Q only hides Command Jump; it keeps running in the menu bar and the Dock icon goes away. Only **Quit** in the menu bar panel exits (power assertions are released and the session is recorded). Logging out, restarting and shutting down work normally.
 
-Pause while in use:
+## Settings (⌘,)
 
-- Movement pauses while the mouse, trackpad, or keyboard has been used within the "Resume after idle" time (1–60 seconds, default 5). This is always on.
-- Camera (on by default): pauses while any app is using any camera, such as during a Teams video call.
-- Microphone (on by default): pauses while any app is recording audio. Music or other audio output doesn't count.
-- While paused, the menu bar icon changes to a pause symbol, and the window and menu show what is in use. After everything is idle again, the full interval counts down before the next move.
-- Camera and microphone are only checked for activity (CoreMediaIO / CoreAudio). Nothing is recorded, and no Camera or Microphone permission is needed.
+- **General**: Launch at login (off by default, uses `SMAppService`; it only opens the menu bar app, it doesn't start a session). Show time left in the menu bar.
+- **Session**: which modes Start uses, Stop after (Never, 15 or 30 minutes, 1, 2, 4 or 8 hours), and the Keep Awake options. The run timer counts running time only; paused time doesn't count. Changing it during a session applies right away.
+- **Movement**: interval 1–120 s, style and range 1–100 px (default 4).
+  - Horizontal / Vertical: glides back and forth by the range, easing in and out over about 0.5–1.2 s.
+  - Circle: traces a circle with a radius of 2 × range, then returns to the start.
+  - Random: glides 1×–4× the range along a gently curved path and doesn't return to the start.
+- **Activity**: pointer movement waits while the mouse, trackpad or keyboard was used within "Resume after idle" (1–60 s, default 5; always on), while any camera is in use (on by default), or while any app records audio (on by default). After everything is idle the full interval counts down again. Camera and microphone are only checked for activity (CoreMediaIO / CoreAudio); nothing is recorded and no permission is needed. Keep Awake isn't affected.
+- **Advanced**: permission status with a shortcut to Accessibility settings, history size and Clear History, and Reset to Defaults.
 
-Settings are saved automatically and restored on launch. Changing a setting while running cancels the current movement and restarts the countdown with the new interval. The app always launches stopped.
+Settings save automatically. The app always launches stopped.
 
-Movement works on whichever display the pointer is on, including external displays. It stays at least 6 pixels inside the screen edges (which also keeps clear of hot corners). If the pointer is resting on an edge or in a corner, it starts from just inside, and moves that would leave the screen are turned back inward, so the pointer never gets stuck at an edge. Circle animation cancels if it detects you moving the pointer or typing. The app keeps the display and system awake while running; keep the lid open. Sleep, locking the screen (detected immediately), or switching sessions stops movement. No login item is installed.
+## Sleep, lock and other events
 
-When updating, use Quit Command Jump in the menu bar panel before replacing the app. If Accessibility access stops working after replacement, remove the old Command Jump entry in Accessibility settings and add the updated app again.
+- Sleep you choose (lid closed, Apple menu › Sleep) ends the session: power assertions only prevent *idle* sleep.
+- Locking the screen holds pointer movement until you unlock; Keep Awake continues.
+- Switching to another user ends the session.
+- Movement stays at least 6 px inside the screen edges on whichever display the pointer is on, and stops the moment you move the mouse or type.
 
-Teams availability is not guaranteed. This is a locally ad-hoc-signed app, not an Apple-notarized distribution.
+## History
+
+The main window shows today's total and recent sessions. Each record has start, end, active duration, modes used and why it ended. It's stored only on this Mac (`~/Library/Application Support/Command Jump/history.json`, last 500 sessions) and never includes input, app names or screen content. Clear it from the window or Settings › Advanced.
+
+## Shortcuts
+
+The app contains App Intents for Start Session, Stop Session, Pause Session, Resume Session, Start Keep Awake, Stop Keep Awake (each start with an optional duration in minutes), Get Session Status and Get Remaining Time. **They don't appear in Shortcuts or Spotlight yet**: the system finds intents through metadata that Xcode generates at build time, and `build.sh` uses plain `swiftc`. See [docs/modernization-audit.md](docs/modernization-audit.md).
 
 ## Install
 
@@ -55,7 +61,7 @@ The app is ad-hoc signed, not notarized, so macOS blocks it the first time. Eith
 xattr -dr com.apple.quarantine "/Applications/Command Jump.app"
 ```
 
-Requirements: Apple Silicon Mac, macOS 27 or later.
+When updating, Quit from the menu bar panel before replacing the app. If Accessibility stops working after an update, remove the old entry in Accessibility settings and add the app again.
 
 ## Build from source
 
@@ -65,23 +71,37 @@ Needs Xcode or the Apple Command Line Tools (Swift 6, macOS 27 SDK).
 bash build.sh
 ```
 
-This builds and signs `Command Jump.app` in the project folder. `bash build.sh --package` also writes `dist/Command-Jump-<version>.zip` and its SHA-256 checksum for a release. Version numbers are set at the top of `build.sh`.
+```bash
+bash build.sh --test
+```
 
-Source layout:
+```bash
+bash build.sh --package
+```
 
-- `source/main.swift` — app, UI and movement
-- `source/InputMonitor.swift` — mouse, keyboard, camera and microphone activity detection
-- `source/make-icon.swift` — generates the app icon at build time
+`build.sh` builds and signs `Command Jump.app`; `--test` builds and runs the unit tests (Swift Testing); `--package` also writes `dist/Command-Jump-<version>.zip` and its SHA-256 checksum. Version numbers are at the top of `build.sh`.
 
-Build checks verify compilation, Info.plist, and the local signature. Actual pointer movement requires Accessibility permission and must be checked on your Mac.
+Source layout (`source/`):
+
+| Folder | Contents |
+| --- | --- |
+| `App/` | `@main` app and scenes, `AppDelegate` (quit behaviour, Dock icon) |
+| `Core/` | `SessionController` (the single session state), `SessionSettings`, models |
+| `Services/` | Power assertions, pointer movement, activity detection, permissions, login item |
+| `Features/` | `Session/` (main window, shared controls), `MenuBar/`, `Preferences/`, `History/` |
+| `Integrations/` | App Intents |
+| `Shared/` | Formatting helpers |
+| `Resources/` | `make-icon.swift`, run at build time to draw the icon |
+
+Tests are in `tests/`. Pointer movement needs Accessibility permission, so it has to be checked on a real Mac.
 
 ## Contributing
 
-Pull requests are welcome. Run `bash build.sh` before submitting; CI builds every push and pull request. Conventions, layout and release steps are in [AGENTS.md](AGENTS.md), which AI coding agents also read.
+Pull requests are welcome. Run `bash build.sh` and `bash build.sh --test` before submitting; CI runs both. Conventions, layout and release steps are in [AGENTS.md](AGENTS.md), which AI coding agents also read.
 
 ## Privacy
 
-Command Jump makes no network connections and collects no data. Camera and microphone are only checked for whether they are in use; nothing is recorded.
+Command Jump makes no network connections and collects no data. Camera and microphone are only checked for whether they're in use. Session history stays on your Mac.
 
 ## License
 
