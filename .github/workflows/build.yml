@@ -22,6 +22,9 @@ jobs:
           xcrun swiftc --version
           echo "macOS SDK: $(xcrun --show-sdk-version)"
 
+      - name: Unit tests
+        run: bash build.sh --test
+
       - name: Build, sign and package
         run: bash build.sh --package
 
